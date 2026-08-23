@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #f7f3ed;
+  --color-bone: #efe8dd;
+  --color-stone: #ded4c6;
+  --color-sand: #c9bcaa;
+  --color-taupe: #a08d78;
+  --color-clay: #7d6a56;
+  --color-espresso: #40372e;
+  --color-charcoal: #241f1a;
+  --color-ink: #14110e;
+  --color-brass: #a8875a;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------ *
+ * Base
+ * ------------------------------------------------------------------ */
+
+:root {
+  --shell-x: clamp(1.25rem, 5vw, 5.5rem);
+  --rule: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* A very fine paper grain over the whole page. It is the single
+   cheapest thing that stops flat colour looking like a template. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ *
+ * Editorial type
+ * ------------------------------------------------------------------ */
+
+@layer components {
+  .shell {
+    padding-inline: var(--shell-x);
+    margin-inline: auto;
+    max-width: 108rem;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .d-hero {
+    font-size: clamp(2.6rem, 7.5vw, 8rem);
+  }
+  .d-1 {
+    font-size: clamp(2.25rem, 5.6vw, 5.25rem);
+  }
+  .d-2 {
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  }
+  .d-3 {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.08;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .lede {
+    font-size: clamp(1.0625rem, 1.25vw, 1.3125rem);
+    line-height: 1.55;
+    font-weight: 300;
+    color: color-mix(in srgb, var(--color-ink) 76%, transparent);
+    text-wrap: pretty;
+  }
+
+  .prose-body p {
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    text-wrap: pretty;
+  }
+  .prose-body p + p {
+    margin-top: 1.35em;
+  }
+
+  .rule {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Understated link that draws its underline on hover. */
+  .link-quiet {
+    position: relative;
+    display: inline-block;
+  }
+  .link-quiet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.15em;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-editorial);
+  }
+  .link-quiet:hover::after,
+  .link-quiet:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Scroll reveal. One IntersectionObserver, no animation library.
+ * ------------------------------------------------------------------ */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 1s var(--ease-editorial),
+    transform 1.1s var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal="blur"] {
+  filter: blur(6px);
+  transition:
+    opacity 1s var(--ease-editorial),
+    transform 1.1s var(--ease-editorial),
+    filter 1.1s var(--ease-editorial);
+}
+[data-reveal="clip"] {
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    opacity 0.9s var(--ease-editorial),
+    clip-path 1.3s var(--ease-editorial);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: inset(0 0 0 0);
+  will-change: auto;
+}
+
+/* Letter by letter is reserved for the hero. Anywhere else it reads
+   as a motion demo rather than as design. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+.line-mask > span {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1.25s var(--ease-editorial);
+  transition-delay: var(--line-delay, 0ms);
+}
+.line-mask.is-in > span {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Media
+ * ------------------------------------------------------------------ */
+
+.media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bone);
+}
+.media img {
+  transition: transform 1.4s var(--ease-editorial);
+  will-change: transform;
+}
+.group:hover .media img,
+.media:hover img {
+  transform: scale(1.045);
+}
+
+/* ------------------------------------------------------------------ *
+ * Reduced motion. Everything above degrades to a plain, static page.
+ * ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+  .line-mask > span {
+    transform: none;
+  }
+  .media img {
+    transform: none !important;
+  }
+}
+
+/* Hide the native cursor only where the custom one is actually drawn,
+   and only on devices that have a real pointer. */
+@media (hover: hover) and (pointer: fine) {
+  body[data-cursor="on"] * {
+    cursor: none;
+  }
+  body[data-cursor="on"] a,
+  body[data-cursor="on"] button,
+  body[data-cursor="on"] input,
+  body[data-cursor="on"] textarea,
+  body[data-cursor="on"] select {
+    cursor: none;
+  }
+}
+
+@keyframes heroIn {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scrollHint {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    transform-origin: top;
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+}

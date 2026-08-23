@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Ceramic Studio">
+  <rect width="32" height="32" fill="#f7f3ed"/>
+  <rect x="4"  y="4"  width="11" height="11" fill="#ded4c6"/>
+  <rect x="17" y="4"  width="11" height="11" fill="#a08d78"/>
+  <rect x="4"  y="17" width="11" height="11" fill="#7d6a56"/>
+  <rect x="17" y="17" width="11" height="11" fill="#40372e"/>
+</svg>
