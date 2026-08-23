@@ -70,6 +70,8 @@ export function SmoothScroll() {
  *  hook per component. */
 export function RevealObserver() {
   useEffect(() => {
+    const SELECTOR = "[data-reveal]:not(.is-in), .line-mask:not(.is-in)";
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -78,20 +80,45 @@ export function RevealObserver() {
           io.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
+      // threshold 0 matters: elements taller than the viewport (a tall
+      // portrait Figure, for example) can never reach a fractional
+      // threshold once a negative bottom rootMargin shrinks the root,
+      // so they would stay clipped and invisible forever.
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
 
     const scan = () => {
-      document
-        .querySelectorAll("[data-reveal]:not(.is-in), .line-mask:not(.is-in)")
-        .forEach((el) => io.observe(el));
+      document.querySelectorAll(SELECTOR).forEach((el) => io.observe(el));
+    };
+
+    /** Safety net. Anything already inside the viewport is revealed
+     *  directly, so a missed observer callback can never leave content
+     *  permanently hidden. */
+    const sweep = () => {
+      document.querySelectorAll(SELECTOR).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) {
+          el.classList.add("is-in");
+          io.unobserve(el);
+        }
+      });
     };
 
     scan();
-    const mo = new MutationObserver(scan);
+    const frame = requestAnimationFrame(sweep);
+    const timer = window.setTimeout(sweep, 1200);
+    window.addEventListener("load", sweep);
+
+    const mo = new MutationObserver(() => {
+      scan();
+      sweep();
+    });
     mo.observe(document.body, { childList: true, subtree: true });
 
     return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("load", sweep);
       mo.disconnect();
       io.disconnect();
     };
