@@ -27,7 +27,6 @@ export default function CustomersPage() {
   const [type, setType] = useState("All");
   const [sel, setSel] = useState<Customer | null>(null);
   const [add, setAdd] = useState(false);
-  if (!hydrated) return null;
 
   const types = ["All", "Retail", "Dealer", "Architect", "Builder"];
   const rows = useMemo(() => {
@@ -37,6 +36,7 @@ export default function CustomersPage() {
       return !t || c.name.toLowerCase().includes(t) || c.phone.includes(t) || c.city.toLowerCase().includes(t);
     });
   }, [data, q, type]);
+  if (!hydrated) return null;
 
   const cols: Column<Customer>[] = [
     { key: "name", label: "Customer", render: (c) => <span className="font-medium">{c.name}</span> },

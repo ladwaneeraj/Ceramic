@@ -18,7 +18,6 @@ export default function GalleryPage() {
   const [room, setRoom] = useState<Project["room"] | "All">("All");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Project | null>(null);
-  if (!hydrated) return null;
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -33,6 +32,7 @@ export default function GalleryPage() {
       });
     });
   }, [data, room, q]);
+  if (!hydrated) return null;
 
   return (
     <div className="erp-fade">
