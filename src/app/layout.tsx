@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Header, MobileBar } from "@/components/site-chrome";
-import { Footer } from "@/components/footer";
-import { Cursor, Loader, RevealObserver, SmoothScroll } from "@/components/experience";
+import { SiteShell } from "@/components/site-shell";
 import { localBusinessSchema, websiteSchema } from "@/lib/schema";
 import { JsonLd } from "@/components/ui";
 import { site } from "@/lib/site";
@@ -97,14 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={[localBusinessSchema, websiteSchema]} />
       </head>
       <body>
-        <Loader />
-        <SmoothScroll />
-        <RevealObserver />
-        <Cursor />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <MobileBar />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
